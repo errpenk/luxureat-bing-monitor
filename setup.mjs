@@ -22,7 +22,7 @@ function findBinary(name) {
     const path = join(dir, name + (windows ? '.exe' : ''))
     try { accessSync(path, constants.X_OK); return path } catch {}
   }
-  throw Error('请先安装 GitHub CLI，重新打开终端后再运行安装程序。')
+  throw Error('Install GitHub CLI, reopen your terminal and run the installer again.')
 }
 
 export function locations(home = homedir(), env = process.env) {
@@ -39,9 +39,9 @@ export function install({root, manifest, launcher}, gh, node, register = true) {
   const key = read(join(source, 'extension/manifest.json')).key
   const hash = createHash('sha256').update(Buffer.from(key, 'base64')).digest('hex')
   const extensionId = hash.slice(0,32).replace(/./g, c => String.fromCharCode(97 + parseInt(c,16)))
-  if (extensionId !== id) throw Error('扩展 ID 不匹配，请重新下载官方安装包。')
+  if (extensionId !== id) throw Error('The extension ID does not match. Download the setup kit again from GitHub Releases.')
   const {publicKey} = read(join(source, 'public/access.json'))
-  if (!publicKey) throw Error('缺少报表公钥。')
+  if (!publicKey) throw Error('The report encryption public key is missing.')
   for (const dir of ['extension', 'scripts', 'src', 'public']) mkdirSync(join(root, dir), {recursive:true})
   for (const file of ['extension/manifest.json','extension/links.js','extension/bridge.js',
       'extension/worker.js','extension/reports.js','scripts/publish.mjs','scripts/rank.mjs','src/vault.js']) {
@@ -75,15 +75,15 @@ function check(gh) {
     repo = query('')
     key = JSON.parse(Buffer.from(query('/contents/public/access.json').content,'base64'))
   } catch {
-    throw Error('请检查网络，并运行 gh auth login --hostname github.com --web 登录 GitHub。')
+    throw Error('Check your connection and sign in with gh auth login --hostname github.com --web.')
   }
-  if (!repo.permissions?.push) throw Error('请使用有权写入 errpenk/luxureat-bing-monitor 的 GitHub 账号。')
-  if (key.publicKey !== read(join(source,'public/access.json')).publicKey) throw Error('报表公钥已更新，请下载新版安装包。')
+  if (!repo.permissions?.push) throw Error('Sign in with a GitHub account that has write access to errpenk/luxureat-bing-monitor.')
+  if (key.publicKey !== read(join(source,'public/access.json')).publicKey) throw Error('The report public key has changed. Download the latest setup kit.')
 }
 
 function main() {
-  if (!['darwin','win32','linux'].includes(process.platform)) throw Error('请使用 macOS、Windows 或 Linux。')
-  if (Number(process.versions.node.split('.')[0]) < 22) throw Error('请安装 Node.js 22 或更高版本。')
+  if (!['darwin','win32','linux'].includes(process.platform)) throw Error('Run this installer on macOS, Windows or Linux.')
+  if (Number(process.versions.node.split('.')[0]) < 22) throw Error('Install Node.js 22 or later.')
   const gh = findBinary('gh')
   check(gh)
   const paths = locations()
@@ -92,10 +92,10 @@ function main() {
     try { return !windows && realpathSync(file) === process.execPath } catch { return false }
   })
   install(paths, gh, stable || process.execPath)
-  console.log('发布助手安装成功，已确认 GitHub 写入权限和报表公钥。')
-  console.log('在 Chrome 打开 chrome://extensions/ ，开启开发者模式，加载以下未打包的扩展程序目录：')
+  console.log('Publishing assistant installed. GitHub write access and the report public key are verified.')
+  console.log('Open chrome://extensions/ in Chrome, turn on Developer mode, select Load unpacked and choose this folder.')
   console.log(join(paths.root, 'extension'))
-  console.log('在同一 Chrome 用户配置中登录 Bing，再打开 https://errpenk.github.io/luxureat-bing-monitor/ 点击 Aggiorna。')
+  console.log('Sign in to Bing in the same Chrome profile. Open https://errpenk.github.io/luxureat-bing-monitor/ and select Aggiorna to update the report.')
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

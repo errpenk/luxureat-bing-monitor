@@ -25,6 +25,16 @@ async function receive() {
   throw Error()
 }
 
+// The Contents API otherwise uses the account's default email in public commits.
+function commitIdentity() {
+  const { gh } = JSON.parse(readFileSync(new URL('./runtime.json', import.meta.url)))
+  const { id, login } = JSON.parse(execFileSync(gh,
+    ['api', '--hostname', 'github.com', 'user', '--jq', '{id,login}'],
+    { timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }))
+  if (!Number.isSafeInteger(id) || id < 1 || typeof login !== 'string' || !/^[a-z0-9-]+$/i.test(login)) throw Error()
+  return { name: login, email: `${id}+${login}@users.noreply.github.com` }
+}
+
 function api(payload) {
   const args = ['api', '--hostname', 'github.com', endpoint]
   if (payload) args.push('--method', 'PUT', '--input', '-')
@@ -42,8 +52,10 @@ try {
   const { publicKey } = JSON.parse(readFileSync(new URL('../public/access.json', import.meta.url)))
   const envelope = await seal(publicKey, report)
   error = 'Pubblicazione non riuscita. Controlla l’accesso a GitHub sul computer.'
+  const identity = commitIdentity()
   const current = api()
   const result = api({
+    author:identity, committer:identity,
     branch:'main', sha:current.sha, message:'Refresh encrypted Bing report',
     content:Buffer.from(JSON.stringify(envelope) + '\n').toString('base64')
   })

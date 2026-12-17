@@ -38,12 +38,12 @@ input { outline: none !important; height: 49px; min-width: 0; flex: 1; padding: 
 header { display: flex; align-items: center; margin: 0 0 8px -12px; gap: 15px }
 header p { margin-top: 5px }
 header span { margin: 0 4px }
-.grid { display: grid; grid-template-columns: 1.14fr 1fr; gap: 20px }
+.grid { --sticky-top: 0px; display: grid; grid-template-columns: 1.14fr 1fr; gap: 20px }
 .grid section { --panel-top: 28px; min-width: 0; background: white; padding: var(--panel-top) 30px 18px }
 .grid .keywords { padding-top: 0 }
 h2 { font-size: 27px; padding-bottom: 24px; border-bottom: 1px solid #222 }
 table { width: 100%; border-spacing: 0 }
-thead { position: sticky; top: 0; z-index: 1; background: white; box-shadow: 0 1px #e8e8e8 }
+thead { position: sticky; top: var(--sticky-top); z-index: 1; background: white; box-shadow: 0 1px #e8e8e8 }
 th[scope="colgroup"] { padding: var(--panel-top) 0 0; text-align: left }
 th[scope="col"], .caption { font: 500 14px/1.3 var(--font); color: #616161; text-align: left; padding: 15px 0 12px }
 td, li { border-top: var(--rule) }
@@ -68,13 +68,20 @@ small { margin-left: auto; font-size: 15px; color: #555; letter-spacing: 0 }
 .sync p { grid-column: 1/-1; margin: 0; color: #222 }
 .sync [role="alert"] { padding: 10px 12px; background: #fff; border-left: 3px solid #222; font-size: 16px; line-height: 1.35 }
 .grid { align-items: start }
-@media (min-width: 921px) and (min-height: 720px) {
-  .grid section:last-child { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto }
+@media (min-width: 921px) {
+  .grid { --sticky-top: 16px }
+  /* Mask scrolling rows in the gap above the fixed keyword heading. */
+  thead { box-shadow: 0 calc(-1 * var(--sticky-top)) #f4f4f4, 0 1px #e8e8e8 }
+  .grid section:last-child {
+    position: sticky;
+    top: var(--sticky-top);
+    max-height: calc(100vh - 2 * var(--sticky-top));
+    overflow: auto;
+  }
 }
 @media (max-width: 920px) {
   header { flex-wrap: wrap }
   .sync { width: 100%; margin: 0 0 0 12px }
-  .grid section:last-child { grid-row: 1 }
   .grid { grid-template-columns: 1fr; gap: 16px }
   .dashboard { max-width: 680px }
 }

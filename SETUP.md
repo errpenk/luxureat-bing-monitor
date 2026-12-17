@@ -1,34 +1,41 @@
-# 换电脑后如何更新 LuxurEat Bing
+# Installation instructions
 
-只查看榜单时，直接打开[监控页](https://errpenk.github.io/luxureat-bing-monitor/)即可。要在新电脑上发布更新，请完成以下一次性配置。旧电脑上的登录信息无需复制。
+Install the LuxurEat Bing setup kit only if you publish updates. To view the report, open the [dashboard](https://errpenk.github.io/luxureat-bing-monitor/) and enter the dashboard password.
 
-## 1. 下载并登录
+## 1. Install the publishing assistant
 
-安装桌面版 [Google Chrome](https://www.google.com/chrome/)、[Node.js](https://nodejs.org/)（22 或更高版本）和 [GitHub CLI](https://cli.github.com/)。下载并解压 [LuxurEat-Bing.zip](https://github.com/errpenk/luxureat-bing-monitor/releases/latest/download/LuxurEat-Bing.zip)。
-
-在包含 `setup.mjs` 的文件夹打开终端或 PowerShell，依次运行以下两条命令。第一条按提示在浏览器登录有权写入 `errpenk/luxureat-bing-monitor` 的 GitHub 账号。已经登录可直接运行第二条。
+1. Install [Google Chrome](https://www.google.com/chrome/), [Node.js](https://nodejs.org/) 22 or later, and [GitHub CLI](https://cli.github.com/).
+2. Download and extract [LuxurEat-Bing.zip](https://github.com/errpenk/luxureat-bing-monitor/releases/latest/download/LuxurEat-Bing.zip).
+3. Open Terminal or PowerShell in the folder containing `setup.mjs`.
+4. Sign in to GitHub with an account that can write to `errpenk/luxureat-bing-monitor`. If you are already signed in, skip the first command.
 
 ```sh
 gh auth login --hostname github.com --web
 node setup.mjs
 ```
 
-安装程序会校验发布权限和公钥，并在当前用户的应用目录安装本地助手。无需 Codex、npm install 或手填 Token。
+The installer verifies your GitHub permissions and the report encryption key, installs the assistant for your user account, and prints the extension folder path. You do not need Codex or a manually entered token.
 
-## 2. 加载扩展
+## 2. Load the Chrome extension
 
-在 Chrome 地址栏输入 `chrome://extensions/`，开启「开发者模式」，点击「加载未打包的扩展程序」。选择安装程序最后打印的 **extension** 文件夹。Mac 的文件选择框可按 **⌘⇧G** 粘贴路径。
+Open `chrome://extensions/`, turn on **Developer mode**, and select **Load unpacked**. Choose the **extension** folder printed by the installer. On macOS, press **Command + Shift + G** in the folder picker to paste the path.
 
-| 系统 | Chrome 应加载的目录 |
+| System | Default extension folder |
 | --- | --- |
 | macOS | `~/Library/Application Support/LuxurEat Bing/extension` |
 | Windows | `%LOCALAPPDATA%\LuxurEat Bing\extension` |
-| Linux | `~/.config/LuxurEat Bing/extension`，以安装时打印的路径为准 |
+| Linux | `~/.config/LuxurEat Bing/extension` |
 
-确认「LuxurEat · Bing」已启用。保留该目录并保持开发者模式开启。加载安装目录中的扩展后，可以删除下载的 ZIP 和解压目录。
+Keep **LuxurEat · Bing** enabled and leave Developer mode on. Keep the installed folder in place. Once Chrome has loaded the installed copy, you can delete the downloaded ZIP and its extracted files.
 
-## 3. 每周更新
+## 3. Publish a report
 
-在同一个 Chrome 用户配置中登录 [Bing 站长工具](https://www.bing.com/webmasters/searchperf?siteUrl=https://luxureat.cn)，确认有权查看 luxureat.cn。重新打开[监控页](https://errpenk.github.io/luxureat-bing-monitor/)，输入看板密码，保留两个预填链接并点击 **Aggiorna**。出现 **Rapporto aggiornato e pubblicato.** 即已发布。其他设备刷新即可查看。
+1. In the same Chrome profile, sign in to [Bing Webmaster Tools](https://www.bing.com/webmasters/searchperf?siteUrl=https://luxureat.cn) and confirm that you can view reports for luxureat.cn.
+2. Open or reload the [dashboard](https://errpenk.github.io/luxureat-bing-monitor/), enter the password and select **Accedi** (Sign in).
+3. Check the two prefilled links and select **Aggiorna** (Update). Wait for the confirmation that the report has been published. Refresh the dashboard on other devices to see the update.
 
-如需升级或重装 Node.js、GitHub CLI 后路径发生变化，重新运行 `node setup.mjs`，在扩展管理页重新加载「LuxurEat · Bing」，再刷新监控页。无需转移 Cookie、GitHub 登录文件或旧电脑的配置路径。
+## Updating the installation
+
+To upgrade the assistant or fix a changed Node.js or GitHub CLI path, download the latest setup kit and run `node setup.mjs` again. Reload **LuxurEat · Bing** in Chrome and refresh the dashboard.
+
+The assistant uses your GitHub username and GitHub's no-reply address for report commits. Your GitHub CLI credentials and Bing session stay on your computer.
