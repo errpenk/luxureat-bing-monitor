@@ -38,18 +38,29 @@ input { outline: none !important; height: 49px; min-width: 0; flex: 1; padding: 
 header { display: flex; align-items: center; margin: 0 0 8px -12px; gap: 15px }
 header p { margin-top: 5px }
 header span { margin: 0 4px }
-.grid { --sticky-top: 0px; display: grid; grid-template-columns: 1.14fr 1fr; gap: 20px }
+.grid { --sticky-top: 0px; display: grid; grid-template-columns: 1.14fr 1fr; gap: 20px; align-items: start }
 .grid section { --panel-top: 28px; --panel-side: 30px; min-width: 0; background: white; padding: var(--panel-top) var(--panel-side) 18px }
 .grid .keywords { padding-top: 0 }
 h2 { font-size: 27px; padding-bottom: 24px; border-bottom: 1px solid #222 }
 table { width: 100%; border-spacing: 0 }
-thead { position: sticky; top: var(--sticky-top); z-index: 1; background: white; box-shadow: 0 1px #e8e8e8 }
-th[scope="colgroup"] { padding: var(--panel-top) 0 0; text-align: left }
-th[scope="col"], .caption { font: 500 14px/1.3 var(--font); color: #616161; text-align: left; padding: 15px 0 12px }
+/* Keep the heading in normal block layout, independent of the table's height. */
+.keyword-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  margin: calc(-1 * var(--sticky-top)) calc(-1 * var(--panel-side)) 0;
+  border-top: var(--sticky-top) solid #f4f4f4;
+  padding: var(--panel-top) var(--panel-side) 0;
+}
+.caption { display: flex; justify-content: space-between; font: 500 14px/1.3 var(--font); color: #616161; padding: 15px 0 12px }
+.keyword-heading .caption { border-bottom: var(--rule) }
+th { padding: 0 }
 td, li { border-top: var(--rule) }
+tbody tr:first-child td { border-top: 0 }
 td { height: 46px; padding: 10px 0; font-size: 17px }
 td:first-child { font: 16px/1.6 var(--font); overflow-wrap: anywhere }
-:is(td, th[scope="col"]):last-child { text-align: right; white-space: nowrap; padding-left: 18px; font-variant-numeric: tabular-nums }
+td:last-child { text-align: right; white-space: nowrap; width: 7em; padding-left: 18px; font-variant-numeric: tabular-nums }
 ol { padding: 0; list-style: none; counter-reset: page }
 li { counter-increment: page }
 a { min-height: 50px; padding: 11px 0; color: inherit; text-decoration: none; font: 16px/1.5 var(--font) }
@@ -66,18 +77,8 @@ small { margin-left: auto; font-size: 15px; color: #555; letter-spacing: 0 }
 .sync button { background: #111; color: white; padding: 0 22px; font-size: 17px }
 .sync button:hover { background: #333 }
 .sync-message { margin: 10px 0; text-align: left; color: #222; overflow-wrap: anywhere }
-.grid { align-items: start }
 @media (min-width: 921px) {
   .grid { --sticky-top: 16px }
-  /* Mask scrolling rows in the gap above the fixed keyword heading. */
-  thead::before {
-    content: "";
-    position: absolute;
-    inset: auto calc(-1 * var(--panel-side)) 100%;
-    height: var(--sticky-top);
-    background: #f4f4f4;
-    pointer-events: none;
-  }
   .grid section:last-child {
     position: sticky;
     top: var(--sticky-top);
@@ -88,25 +89,12 @@ small { margin-left: auto; font-size: 15px; color: #555; letter-spacing: 0 }
   .grid section:last-child ol { overflow: auto }
 }
 @media (max-width: 920px) {
+  /* Clip scrolling content at the visible viewport, including under mobile browser bars. */
+  #app:has(> .dashboard) { height: 100dvh; overflow-y: auto }
   header { flex-wrap: wrap }
   .sync { width: 100%; margin: 0 0 0 12px }
   .grid { grid-template-columns: 1fr; gap: 16px }
   .dashboard { max-width: 680px }
-  /* Paint the scrolling rows below a single opaque layer, including the cell seams. */
-  .keywords { isolation: isolate }
-  .keywords tbody { position: relative; z-index: 0 }
-  .keywords thead { transform: translateZ(0); box-shadow: none }
-  .keywords th { background: white }
-  .keywords thead::before {
-    content: "";
-    position: absolute;
-    inset: -1px calc(-1 * var(--panel-side)) -1px;
-    background: white;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .keywords th[scope="col"] { box-shadow: inset 0 -1px #e8e8e8 }
-  .keywords tbody tr:first-child td { border-top: 0 }
 }
 @media (max-width: 580px) {
   .sync { margin: 10px 0 0 6px; grid-template-columns: 1fr }

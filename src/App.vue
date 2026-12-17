@@ -43,7 +43,7 @@ async function login() {
     busy.value = false
     password.value = ''
     await nextTick()
-    if (report.value) heading.value.focus()
+    if (report.value) heading.value.focus({ preventScroll: true })
     else field.value.focus()
   }
 }
@@ -152,14 +152,15 @@ window.addEventListener('message', async event => {
     <p class="updated">Aggiornato il {{ date(report.updated) }}</p>
     <div class="grid">
       <section class="keywords">
+        <div class="keyword-heading">
+          <h2 id="keyword-title">Parole chiave <small>Posizione media ≤ 10</small></h2>
+          <div class="caption" aria-hidden="true">
+            <span>Parola chiave</span><span>Posizione media</span>
+          </div>
+        </div>
         <table aria-labelledby="keyword-title">
           <thead>
-            <tr>
-              <th colspan="2" scope="colgroup">
-                <h2 id="keyword-title">Parole chiave <small>Posizione media ≤ 10</small></h2>
-              </th>
-            </tr>
-            <tr><th scope="col">Parola chiave</th><th scope="col">Posizione media</th></tr>
+            <tr><th scope="col" aria-label="Parola chiave"></th><th scope="col" aria-label="Posizione media"></th></tr>
           </thead>
           <tbody>
             <tr v-for="[term, position] in report.keywords" :key="term">
