@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "LuxurEat · Bing",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAthhq08pya+nZCZAUoFEmm0ogv56MkECjsNEeljo3fgONlhpP6QBkzVKGiyjQMERv9r1XCsf+Kai0dTuekFKWloMUnLpdaCNj3Kikjc4N7npjmg2uG7HXzjTEXiSCbWx9kFdgLXCMXjC2mcm9l6TYEChp7/QC3FIpENNMRaTNY92p95dF1ALzAC7skTjMrDNtkj9Q9ReL1vUeOHi0KRVl5j7ydDUyNtlLZKA5lgJTtJ20nUhRtX29Fh2Rs3Swc40EvJJw2JphFMEMA8vVGJfL/jVWREYeFbpb3d/KzN3mUZ4jYRjcVRRLJaMy3Xtg+KPNSq18QcPMv8clCWbaSDmQ0wIDAQAB",
+  "description": "Aggiorna il monitor di luxureat.cn dai due rapporti Bing aperti su richiesta.",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://errpenk.github.io/luxureat-bing-monitor/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bing.com/webmasters/searchperf*",
+        "https://www.bing.com/webmasters/aiperformance*"
+      ],
+      "js": [
+        "reports.js"
+      ]
+    }
+  ]
+}

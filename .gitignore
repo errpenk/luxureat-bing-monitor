@@ -10,3 +10,4 @@ dist/
 !package-lock.json
 !public/access.json
 !public/report.json
+!extension/manifest.json

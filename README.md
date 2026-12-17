@@ -1,7 +1,5 @@
 # LuxurEat · Monitor Bing
 
 1. Apri il [monitor](https://errpenk.github.io/luxureat-bing-monitor/), inserisci la password e premi **Accedi**.
-2. Consulta le 10 parole chiave con la migliore posizione media e le 10 pagine più citate dall’IA. Seleziona un link per aprire la pagina.
-3. Premi **Esci** per bloccare il monitor.
-
-I dati degli ultimi tre mesi si aggiornano ogni lunedì.
+2. Consulta tutte le parole chiave con posizione media fino a 10 e i 10 link più citati dall’IA negli ultimi tre mesi.
+3. Per aggiornare, usa Chrome sul Mac configurato con l’estensione LuxurEat e l’assistente di pubblicazione. Accedi a Bing Webmaster Tools, verifica i due link precompilati e premi **Aggiorna**. Attendi la conferma di pubblicazione.

@@ -1,7 +1,9 @@
 <script setup>
 import { ref, shallowRef, nextTick } from 'vue'
+import { links, validLinks } from '../extension/links.js'
 import { unlock, readReport } from './vault.js'
 
+let privateKey
 const report = shallowRef(null)
 const password = ref('')
 const visible = ref(false)
@@ -33,6 +35,7 @@ async function login() {
       return
     }
     report.value = await readReport(key, envelope)
+    privateKey = key
     visible.value = false
   } catch {
     error.value = 'Rapporto non disponibile. Riprova tra poco.'
@@ -45,11 +48,50 @@ async function login() {
   }
 }
 
-async function logout() {
-  report.value = null
-  await nextTick()
-  field.value.focus()
+const sources = ref([...links])
+const syncing = ref(false)
+const status = ref('')
+let timer
+function update() {
+  if (!validLinks(sources.value)) {
+    status.value = 'Inserisci i due link di Bing Webmaster Tools per luxureat.cn.'
+    return
+  }
+  if (!document.documentElement.dataset.luxureatBing) {
+    status.value = 'Per aggiornare, usa Chrome con l’estensione LuxurEat attiva su questo Mac.'
+    return
+  }
+  syncing.value = true
+  status.value = 'Lettura dei rapporti Bing in corso…'
+  timer = setTimeout(() => {
+    syncing.value = false
+    status.value = 'Tempo scaduto. Verifica Bing e riprova.'
+  }, 180000)
 }
+
+window.addEventListener('message', async event => {
+  if (event.source !== window || event.origin !== location.origin ||
+      event.data?.type !== 'luxureat-published' || !syncing.value) return
+  clearTimeout(timer)
+  const result = event.data.result
+  try {
+    if (result?.error) { status.value = result.error; return }
+    const fresh = await readReport(privateKey, result.envelope)
+    report.value = fresh
+    status.value = 'Rapporto aggiornato. Pubblicazione su GitHub Pages in corso…'
+    for (let count = 0; count < 25; count++) {
+      await new Promise(resolve => setTimeout(resolve, 5000))
+      const posted = await load('report').catch(() => null)
+      if (posted?.iv === result.envelope.iv) {
+        status.value = 'Rapporto aggiornato e pubblicato.'
+        return
+      }
+    }
+    status.value = 'Dati salvati su GitHub. Pubblicazione non ancora confermata.'
+  } catch {
+    status.value = 'Impossibile verificare il rapporto. Ricarica la pagina.'
+  } finally { syncing.value = false }
+})
 </script>
 
 <template>
@@ -88,17 +130,23 @@ async function logout() {
         <h1 ref="heading" tabindex="-1">Monitor Bing</h1>
         <p>luxureat.cn <span>·</span> {{ date(report.from) }} – {{ date(report.to) }}</p>
       </div>
-      <button class="exit" @click="logout">
-        Esci
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3H4V21H11M10 12H22M17 7L22 12L17 17"/></svg>
-      </button>
+      <form class="sync" @submit.prevent>
+        <div>
+          <label for="search-url">Ricerca</label>
+          <input id="search-url" v-model.trim="sources[0]" type="url" :disabled="syncing" required>
+          <label for="ai-url">Citazioni IA</label>
+          <input id="ai-url" v-model.trim="sources[1]" type="url" :disabled="syncing" required>
+        </div>
+        <button type="submit" id="bing-refresh" :disabled="syncing" @click="update">
+          {{ syncing ? 'Attendi…' : 'Aggiorna' }}
+        </button>
+        <p v-if="status" role="status">{{ status }}</p>
+      </form>
     </header>
+    <p class="updated">Aggiornato il {{ date(report.updated) }}</p>
     <div class="grid">
       <section>
-        <h2>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L22 22"/></svg>
-          Parole chiave
-        </h2>
+        <h2>Parole chiave <small>Posizione media ≤ 10</small></h2>
         <table>
           <thead><tr><th>Parola chiave</th><th>Posizione media</th></tr></thead>
           <tbody>
@@ -108,12 +156,10 @@ async function logout() {
             </tr>
           </tbody>
         </table>
+        <p v-if="!report.keywords.length">Nessuna parola chiave nelle prime dieci posizioni.</p>
       </section>
       <section>
-        <h2>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3ZM19 1V9M15 5H23"/></svg>
-          Pagine più citate dall’IA
-        </h2>
+        <h2>Pagine più citate dall’IA</h2>
         <div class="caption">URL</div>
         <ol>
           <li v-for="url in report.links" :key="url">
@@ -125,6 +171,6 @@ async function logout() {
         </ol>
       </section>
     </div>
-    <footer>Aggiornato il {{ date(report.updated) }}</footer>
+
   </main>
 </template>
