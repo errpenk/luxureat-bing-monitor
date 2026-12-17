@@ -39,7 +39,7 @@ header { display: flex; align-items: center; margin: 0 0 8px -12px; gap: 15px }
 header p { margin-top: 5px }
 header span { margin: 0 4px }
 .grid { --sticky-top: 0px; display: grid; grid-template-columns: 1.14fr 1fr; gap: 20px }
-.grid section { --panel-top: 28px; min-width: 0; background: white; padding: var(--panel-top) 30px 18px }
+.grid section { --panel-top: 28px; --panel-side: 30px; min-width: 0; background: white; padding: var(--panel-top) var(--panel-side) 18px }
 .grid .keywords { padding-top: 0 }
 h2 { font-size: 27px; padding-bottom: 24px; border-bottom: 1px solid #222 }
 table { width: 100%; border-spacing: 0 }
@@ -71,13 +71,22 @@ small { margin-left: auto; font-size: 15px; color: #555; letter-spacing: 0 }
 @media (min-width: 921px) {
   .grid { --sticky-top: 16px }
   /* Mask scrolling rows in the gap above the fixed keyword heading. */
-  thead { box-shadow: 0 calc(-1 * var(--sticky-top)) #f4f4f4, 0 1px #e8e8e8 }
+  thead::before {
+    content: "";
+    position: absolute;
+    inset: auto calc(-1 * var(--panel-side)) 100%;
+    height: var(--sticky-top);
+    background: #f4f4f4;
+    pointer-events: none;
+  }
   .grid section:last-child {
     position: sticky;
     top: var(--sticky-top);
     max-height: calc(100vh - 2 * var(--sticky-top));
-    overflow: auto;
+    display: flex;
+    flex-direction: column;
   }
+  .grid section:last-child ol { overflow: auto }
 }
 @media (max-width: 920px) {
   header { flex-wrap: wrap }
