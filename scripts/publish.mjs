@@ -1,4 +1,3 @@
-#!/opt/homebrew/bin/node
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { rank } from './rank.mjs'
@@ -29,7 +28,8 @@ async function receive() {
 function api(payload) {
   const args = ['api', '--hostname', 'github.com', endpoint]
   if (payload) args.push('--method', 'PUT', '--input', '-')
-  return JSON.parse(execFileSync('/opt/homebrew/bin/gh', args, {
+  const { gh } = JSON.parse(readFileSync(new URL('./runtime.json', import.meta.url)))
+  return JSON.parse(execFileSync(gh, args, {
     input: payload && JSON.stringify(payload), timeout: 30000,
     stdio:['pipe', 'pipe', 'pipe'], maxBuffer: 8 * 1024 * 1024
   }))
@@ -41,7 +41,7 @@ try {
   const report = rank(await receive())
   const { publicKey } = JSON.parse(readFileSync(new URL('../public/access.json', import.meta.url)))
   const envelope = await seal(publicKey, report)
-  error = 'Pubblicazione non riuscita. Controlla l’accesso a GitHub sul Mac.'
+  error = 'Pubblicazione non riuscita. Controlla l’accesso a GitHub sul computer.'
   const current = api()
   const result = api({
     branch:'main', sha:current.sha, message:'Refresh encrypted Bing report',

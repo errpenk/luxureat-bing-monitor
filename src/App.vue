@@ -58,7 +58,7 @@ function update() {
     return
   }
   if (!document.documentElement.dataset.luxureatBing) {
-    status.value = 'Per aggiornare, usa Chrome con l’estensione LuxurEat attiva su questo Mac.'
+    status.value = 'Per aggiornare, usa Chrome con l’estensione LuxurEat attiva sul computer configurato.'
     return
   }
   syncing.value = true

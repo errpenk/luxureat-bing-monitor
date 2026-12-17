@@ -1,0 +1,32 @@
+name: Test installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - setup.mjs
+      - scripts/publish.mjs
+      - scripts/rank.mjs
+      - extension/**
+      - src/vault.js
+      - tests/setup.test.mjs
+      - .github/workflows/installer.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test tests/setup.test.mjs

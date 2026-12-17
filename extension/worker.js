@@ -31,7 +31,7 @@ async function refresh() {
       from: search.from, to: search.to, keywords: search.rows, pages: ai.rows
     })
   } catch {
-    throw Error('Assistente di pubblicazione non disponibile. Controlla la configurazione sul Mac.')
+    throw Error('Assistente di pubblicazione non disponibile. Controlla la configurazione sul computer.')
   }
 }
 
