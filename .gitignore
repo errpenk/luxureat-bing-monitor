@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+*.local
+*.csv
+*.xlsx
+*.json
+!package.json
+!package-lock.json
+!public/access.json
+!public/report.json
