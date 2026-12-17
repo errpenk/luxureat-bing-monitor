@@ -1,14 +1,14 @@
 // Read only rendered report cells in tabs opened for a requested update.
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
-const incomplete = 'Rapporto incompleto. Controlla i dati su Bing e riprova.'
-async function waitFor(read) {
+
+async function waitFor(read, stage = 'date') {
   const start = Date.now()
   do {
     const value = read()
     if (value) return value
     await delay(250)
   } while (Date.now() - start < 30000)
-  throw Error('Controlla l’accesso a Bing e il periodo di tre mesi, poi riprova.')
+  throw Error('Verifica Bing (' + stage + ') e riprova.')
 }
 
 function dates() {
@@ -38,7 +38,7 @@ function snapshot(ai) {
   if (!rows.length || rows.some(row => !row)) return
   const nav = document.querySelector('[data-tag="bwtPagination"]')
   const match = nav?.innerText.replace(/(\d),(?=\d{3})/g, '$1').match(/(\d+)\s*[—–-]\s*(\d+)\D+(\d+)/)
-  if (!match && !ai && nav?.querySelector('[role=combobox]')) return
+  if (!nav || (!match && nav.querySelector('[role=combobox]'))) return
   const count = Number(grid.getAttribute('aria-rowcount')) - 1
   const [first, last, total] = match ? match.slice(1).map(Number) : [1, count, count]
   if (rows.length !== last - first + 1 || count !== rows.length || last > total) {
@@ -50,36 +50,41 @@ function snapshot(ai) {
 
 async function read(index) {
   const ai = index === 1
+  const period = await waitFor(dates)
   const url = new URL(location.href)
   if (url.searchParams.get('siteUrl') !== 'https://luxureat.cn' ||
       url.pathname !== '/webmasters/' + (ai ? 'aiperformance' : 'searchperf') ||
-      (ai && url.searchParams.get('activeTab') !== 'AIPagesReport')) throw Error(incomplete)
-  const period = await waitFor(dates)
+      (ai && url.searchParams.get('activeTab') !== 'AIPagesReport')) throw Error('Sito Bing o scheda non validi.')
   const order = ai ? 'descending' : 'ascending'
-  let page = await waitFor(() => snapshot(ai))
+  let page = await waitFor(() => snapshot(ai), 'tabella')
+  function ordered(current) {
+    return current?.head.getAttribute('aria-sort') === order &&
+      current.rows.every(([, n], i, a) => Number.isFinite(n) && n >= 1 &&
+        (!i || (ai ? n <= a[i-1][1] : n >= a[i-1][1])))
+  }
   if (page.head.getAttribute('aria-sort') !== order) {
     page.head.querySelector('[role="button"]').click()
-    page = await waitFor(() => {
-      const current = snapshot(ai)
-      if (current?.head.getAttribute('aria-sort') === order) return current
-    })
   }
+  page = await waitFor(() => {
+    const current = snapshot(ai)
+    if (ordered(current) && current.first === 1) return current
+  }, 'ordinamento')
   const total = page.total
   const rows = []
   while (true) {
-    if (page.first !== rows.length + 1 || page.total !== total || page.head.getAttribute('aria-sort') !== order) throw Error(incomplete)
+    if (page.first !== rows.length + 1 || page.total !== total || page.head.getAttribute('aria-sort') !== order) throw Error('Intervallo pagine non valido.')
     rows.push(...page.rows)
     if (rows.length === total || (ai && rows.length >= 10)) break
     const next = page.nav?.querySelectorAll('button')?.[1]
-    if (!next || next.getAttribute('aria-disabled') === 'true') throw Error(incomplete)
+    if (!next || next.getAttribute('aria-disabled') === 'true') throw Error('Pagina successiva non disponibile.')
     next.click()
     page = await waitFor(() => {
       const current = snapshot(ai)
-      if (current?.first === rows.length + 1 && current.rows[0][0] !== page.rows[0][0]) return current
-    })
+      if (ordered(current) && current.first === rows.length + 1 && current.rows[0][0] !== page.rows[0][0]) return current
+    }, 'pagina dopo la riga ' + rows.length)
   }
   if (new Set(rows.map(r => r[0])).size !== rows.length ||
-      rows.some(([,n], i) => !Number.isFinite(n) || n < 1 || (i && (ai ? n > rows[i-1][1] : n < rows[i-1][1])))) throw Error(incomplete)
+      rows.some(([,n], i) => !Number.isFinite(n) || n < 1 || (i && (ai ? n > rows[i-1][1] : n < rows[i-1][1])))) throw Error('Righe duplicate o non ordinate.')
   return {...period, rows}
 }
 
@@ -87,6 +92,6 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return
   if (message === 'ready') { reply(true); return }
   if (![0, 1].includes(message.read)) return
-  read(message.read).then(reply, e => reply({error:e.message}))
+  read(message.read).then(reply, e => reply({error:(message.read ? 'IA · ' : 'Ricerca · ') + e.message}))
   return true
 })
