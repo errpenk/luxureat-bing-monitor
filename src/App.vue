@@ -51,14 +51,15 @@ async function login() {
 const sources = ref([...links])
 const syncing = ref(false)
 const status = ref('')
+const missingSetup = 'Aggiornamento non disponibile. Su questo dispositivo mancano gli script o la configurazione locale necessari per aggiornare i dati.'
 let timer
 function update() {
-  if (!validLinks(sources.value)) {
-    status.value = 'Inserisci i due link di Bing Webmaster Tools per luxureat.cn.'
+  if (document.documentElement.dataset.luxureatBing !== 'ready') {
+    status.value = missingSetup
     return
   }
-  if (!document.documentElement.dataset.luxureatBing) {
-    status.value = 'Per aggiornare, usa Chrome con l’estensione LuxurEat attiva sul computer configurato.'
+  if (!validLinks(sources.value)) {
+    status.value = 'Inserisci i due link di Bing Webmaster Tools per luxureat.cn.'
     return
   }
   syncing.value = true
@@ -75,7 +76,12 @@ window.addEventListener('message', async event => {
   clearTimeout(timer)
   const result = event.data.result
   try {
-    if (result?.error) { status.value = result.error; return }
+    // Installed versions of the extension report an unavailable native helper in Italian.
+    if (!result || result.error?.startsWith('Assistente di pubblicazione non disponibile')) {
+      status.value = missingSetup
+      return
+    }
+    if (result.error) { status.value = result.error; return }
     const fresh = await readReport(privateKey, result.envelope)
     report.value = fresh
     status.value = 'Rapporto aggiornato. Pubblicazione su GitHub Pages in corso…'
@@ -130,7 +136,7 @@ window.addEventListener('message', async event => {
         <h1 ref="heading" tabindex="-1">Monitor Bing</h1>
         <p>luxureat.cn <span>·</span> {{ date(report.from) }} – {{ date(report.to) }}</p>
       </div>
-      <form class="sync" @submit.prevent>
+      <form class="sync" novalidate @submit.prevent>
         <div>
           <label for="search-url">Ricerca</label>
           <input id="search-url" v-model.trim="sources[0]" type="url" :disabled="syncing" required>
@@ -140,15 +146,22 @@ window.addEventListener('message', async event => {
         <button type="submit" id="bing-refresh" :disabled="syncing" @click="update">
           {{ syncing ? 'Attendi…' : 'Aggiorna' }}
         </button>
-        <p v-if="status" role="status">{{ status }}</p>
+        <p v-if="status === missingSetup" role="alert">{{ missingSetup }}</p>
+        <p v-else-if="status" role="status">{{ status }}</p>
       </form>
     </header>
     <p class="updated">Aggiornato il {{ date(report.updated) }}</p>
     <div class="grid">
-      <section>
-        <h2>Parole chiave <small>Posizione media ≤ 10</small></h2>
-        <table>
-          <thead><tr><th>Parola chiave</th><th>Posizione media</th></tr></thead>
+      <section class="keywords">
+        <table aria-labelledby="keyword-title">
+          <thead>
+            <tr>
+              <th colspan="2" scope="colgroup">
+                <h2 id="keyword-title">Parole chiave <small>Posizione media ≤ 10</small></h2>
+              </th>
+            </tr>
+            <tr><th scope="col">Parola chiave</th><th scope="col">Posizione media</th></tr>
+          </thead>
           <tbody>
             <tr v-for="[term, position] in report.keywords" :key="term">
               <td lang="zh-CN">{{ term }}</td>
