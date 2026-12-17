@@ -33,7 +33,7 @@ input { outline: none !important; height: 49px; min-width: 0; flex: 1; padding: 
 .submit { width: 100%; margin-top: 16px; height: 49px; background: #111; color: white; font-size: 18px }
 .submit:hover { background: #333 }
 .submit svg { width: 17px }
-[role="alert"] { margin-top: 10px; font: 14px var(--font) }
+.login [role="alert"] { margin-top: 10px; font: 14px var(--font) }
 .dashboard { width: min(1152px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 }
 header { display: flex; align-items: center; margin: 0 0 8px -12px; gap: 15px }
 header p { margin-top: 5px }
@@ -65,8 +65,7 @@ small { margin-left: auto; font-size: 15px; color: #555; letter-spacing: 0 }
 .sync input:focus { border-color: #222 }
 .sync button { background: #111; color: white; padding: 0 22px; font-size: 17px }
 .sync button:hover { background: #333 }
-.sync p { grid-column: 1/-1; margin: 0; color: #222 }
-.sync [role="alert"] { padding: 10px 12px; background: #fff; border-left: 3px solid #222; font-size: 16px; line-height: 1.35 }
+.sync-message { margin: 10px 0; text-align: left; color: #222; overflow-wrap: anywhere }
 .grid { align-items: start }
 @media (min-width: 921px) {
   .grid { --sticky-top: 16px }
@@ -93,6 +92,21 @@ small { margin-left: auto; font-size: 15px; color: #555; letter-spacing: 0 }
   .sync { width: 100%; margin: 0 0 0 12px }
   .grid { grid-template-columns: 1fr; gap: 16px }
   .dashboard { max-width: 680px }
+  /* Paint the scrolling rows below a single opaque layer, including the cell seams. */
+  .keywords { isolation: isolate }
+  .keywords tbody { position: relative; z-index: 0 }
+  .keywords thead { transform: translateZ(0); box-shadow: none }
+  .keywords th { background: white }
+  .keywords thead::before {
+    content: "";
+    position: absolute;
+    inset: -1px calc(-1 * var(--panel-side)) -1px;
+    background: white;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .keywords th[scope="col"] { box-shadow: inset 0 -1px #e8e8e8 }
+  .keywords tbody tr:first-child td { border-top: 0 }
 }
 @media (max-width: 580px) {
   .sync { margin: 10px 0 0 6px; grid-template-columns: 1fr }
@@ -100,7 +114,7 @@ small { margin-left: auto; font-size: 15px; color: #555; letter-spacing: 0 }
   .sync input { font-size: 16px }
   small { font-size: 13px }
   .dashboard { width: calc(100% - 24px); padding-top: 16px }
-  .grid section { --panel-top: 22px; padding: var(--panel-top) 18px 12px }
+  .grid section { --panel-top: 22px; --panel-side: 18px; padding-bottom: 12px }
   .login { padding: 22px 26px 34px }
   .login img { width: 150px }
   header { gap: 6px; margin: 0 0 16px -6px }

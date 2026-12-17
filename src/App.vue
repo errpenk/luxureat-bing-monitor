@@ -146,10 +146,9 @@ window.addEventListener('message', async event => {
         <button type="submit" id="bing-refresh" :disabled="syncing" @click="update">
           {{ syncing ? 'Attendi…' : 'Aggiorna' }}
         </button>
-        <p v-if="status === missingSetup" role="alert">{{ missingSetup }}</p>
-        <p v-else-if="status" role="status">{{ status }}</p>
       </form>
     </header>
+    <p v-if="status" class="sync-message" :role="status === missingSetup ? 'alert' : 'status'">{{ status }}</p>
     <p class="updated">Aggiornato il {{ date(report.updated) }}</p>
     <div class="grid">
       <section class="keywords">
